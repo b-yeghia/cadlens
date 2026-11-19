@@ -1,0 +1,142 @@
+{
+  "name": "cadlens",
+  "displayName": "CadLens",
+  "description": "View STEP and STL 3D models directly in VS Code: model tree, section planes, explode, point-to-point ruler and STEP text view with auto-reload on save. Works offline.",
+  "version": "0.1.2",
+  "publisher": "your-publisher-id",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/b-yeghia/cadlens.git"
+  },
+  "bugs": {
+    "url": "https://github.com/b-yeghia/cadlens/issues"
+  },
+  "homepage": "https://github.com/b-yeghia/cadlens#readme",
+  "keywords": [
+    "step",
+    "stp",
+    "stl",
+    "cad",
+    "3d",
+    "viewer",
+    "opencascade",
+    "mechanical",
+    "measure"
+  ],
+  "galleryBanner": {
+    "color": "#1e1e1e",
+    "theme": "dark"
+  },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "cadlens.viewer",
+        "displayName": "CadLens 3D Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.step"
+          },
+          {
+            "filenamePattern": "*.stp"
+          },
+          {
+            "filenamePattern": "*.STEP"
+          },
+          {
+            "filenamePattern": "*.STP"
+          },
+          {
+            "filenamePattern": "*.stl"
+          },
+          {
+            "filenamePattern": "*.STL"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "cadlens.openWith",
+        "title": "CadLens: Open in 3D Viewer"
+      },
+      {
+        "command": "cadlens.openText",
+        "title": "CadLens: Open STEP Text View"
+      },
+      {
+        "command": "cadlens.reload",
+        "title": "CadLens: Reload 3D View"
+      }
+    ],
+    "configuration": {
+      "title": "CadLens",
+      "properties": {
+        "cadlens.textViewPosition": {
+          "type": "string",
+          "enum": [
+            "below",
+            "beside"
+          ],
+          "default": "below",
+          "description": "Where the STEP text view opens relative to the 3D view."
+        },
+        "cadlens.autoReloadOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Reload the 3D view whenever the file is saved (text view, chat engine or another program)."
+        },
+        "cadlens.stepTessellation": {
+          "type": "string",
+          "enum": [
+            "coarse",
+            "normal",
+            "fine"
+          ],
+          "default": "normal",
+          "description": "Mesh quality used to display STEP files."
+        }
+      }
+    },
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "cadlens.openWith",
+          "when": "resourceExtname =~ /\\.(step|stp|stl)$/i",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node test/run-tests.mjs",
+    "package": "node build.mjs --production && vsce package --no-dependencies -o dist-vsix/"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/three": "^0.184.1",
+    "@types/vscode": "1.90",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "~5.9"
+  },
+  "dependencies": {
+    "occt-import-js": "^0.0.23",
+    "three": "^0.184.0",
+    "three-cad-viewer": "^5.1.3"
+  }
+}

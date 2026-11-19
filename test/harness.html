@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Dev harness: runs the CadLens webview in a normal browser (served from the repository root over localhost).
+     Open /test/harness.html?file=<url-of-model> -->
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval'; connect-src 'self'; worker-src blob:">
+<!-- CSP mirrors the VS Code webview policy in src/extension/extension.ts (inline scripts allowed here only for the harness). Keep them in sync. --><title>CadLens harness</title>
+<link rel="stylesheet" href="../dist/webview/three-cad-viewer.css">
+<link rel="stylesheet" href="../dist/webview/cadlens.css"></head>
+<body>
+<div id="top"><span id="title"></span><span id="stats"></span><span class="spacer"></span><span id="status"></span>
+<button id="btnRuler" title="Point-to-point ruler: click two points (snaps to vertex, center, midpoint, edge, face). Esc cancels.">Ruler</button>
+<button id="btnText">Text view</button><button id="btnReload">Reload</button></div>
+<div id="cad"></div>
+<div id="overlay"><div class="msg">Loading…</div></div>
+<script type="application/json" id="cadlens-config">{"occtJs":"../dist/webview/occt-import-js.js","occtWasm":"../dist/webview/occt-import-js.wasm","worker":"../dist/webview/worker.js","theme":"light","host":"browser"}</script>
+<script>
+const qs = new URLSearchParams(location.search);
+const file = qs.get('file');
+// ?as= imitates how different hosts deliver the bytes: arraybuffer | uint8 | bufferjson (Node Buffer seen as JSON)
+const as = qs.get('as') || 'uint8';
+const log = (m) => { document.title = m; console.log('HARNESS ' + m); };
+async function send(keepCamera) {
+  const data = new Uint8Array(await (await fetch(file)).arrayBuffer());
+  const base = file.split('/').pop(); const i = base.lastIndexOf('.');
+  const payload = as === 'arraybuffer' ? data.buffer : as === 'bufferjson' ? { type: 'Buffer', data: Array.from(data) } : data;
+  window.postMessage({ type: 'load', name: decodeURIComponent(base.slice(0, i)), ext: base.slice(i + 1).toLowerCase(), data: payload, quality: 'normal', keepCamera, textViewAvailable: true }, '*');
+}
+window.addEventListener('cadlens-to-host', (e) => {
+  const m = e.detail; log(JSON.stringify(m));
+  if (m.type === 'ready') send(false);
+  if (m.type === 'reload') send(true);
+});
+window.addEventListener('error', (e) => log('ERROR ' + e.message));
+</script>
+<script src="../dist/webview/main.js"></script>
+</body></html>

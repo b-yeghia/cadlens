@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-vsix/
+engine/.venv/
+.env
+*.vsix
+*.log
+.vscode-test/
+
+# Private working files of the author (internal notes, workspace paths, planning). Not part of the public repo.
+CLAUDE.md
+.claude/
+docs/
+reports/
+
+# Third-party sample model of unclear licence (test skips it when missing)
+test/fixtures/as1-oc-214.stp

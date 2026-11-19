@@ -1,0 +1,14 @@
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!LICENSE-NOTICES.md
+!images/icon.png
+!dist/extension.js
+!dist/webview/main.js
+!dist/webview/worker.js
+!dist/webview/*.css
+!dist/webview/occt-import-js.js
+!dist/webview/occt-import-js.wasm
+!dist/webview/license.*.txt

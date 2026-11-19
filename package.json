@@ -124,7 +124,7 @@
     "watch": "node build.mjs --watch",
     "typecheck": "tsc --noEmit -p .",
     "test": "node test/run-tests.mjs",
-    "package": "node build.mjs --production && vsce package --no-dependencies -o dist-vsix/"
+    "package": "node build.mjs --production && node -e \"require('fs').mkdirSync('dist-vsix',{recursive:true})\" && vsce package --no-dependencies -o dist-vsix/"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

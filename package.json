@@ -2,8 +2,8 @@
   "name": "cadlens",
   "displayName": "CadLens",
   "description": "View STEP and STL 3D models directly in VS Code: model tree, section planes, explode, point-to-point ruler and STEP text view with auto-reload on save. Works offline.",
-  "version": "0.1.2",
-  "publisher": "your-publisher-id",
+  "version": "0.1.3",
+  "publisher": "yb",
   "icon": "images/icon.png",
   "repository": {
     "type": "git",

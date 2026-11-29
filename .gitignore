@@ -11,6 +11,7 @@ engine/.venv/
 CLAUDE.md
 .claude/
 docs/
+report/
 reports/
 
 # Third-party sample model of unclear licence (test skips it when missing)

@@ -66,6 +66,9 @@ try {
   check('box loaded', /"loaded"/.test(await s.title()));
   await s.evaluate(`document.getElementById('btnRuler').click()`);
   check('ruler button toggles on', await s.evaluate(`document.getElementById('btnRuler').classList.contains('on')`));
+  // collapse the results panel so it cannot cover the model while picking
+  await s.evaluate(`document.querySelector('.ruler-panel [data-act="toggle"]').click()`);
+  check('panel collapses', await s.evaluate(`window.__cadlens.ruler.collapsed && !document.querySelector('.ruler-panel .rl-hint')`));
 
   // vertex -> vertex along X (top face corners)
   await s.click(await s.screen([0, 0, 10])); await s.click(await s.screen([40, 0, 10]));
@@ -100,7 +103,9 @@ try {
   await s.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await s.click(await s.screen([30, 5, 10]));
   check('Esc cancels the first pick', (await s.count()) === before);
-  check('panel lists measurements', await s.evaluate(`document.querySelectorAll('.ruler-panel .rl-row').length`) === before);
+  check('collapsed panel shows only the header', await s.evaluate(`document.querySelectorAll('.ruler-panel .rl-row').length`) === 0);
+  await s.evaluate(`document.querySelector('.ruler-panel [data-act="toggle"]').click()`);
+  check('expanded panel lists measurements', await s.evaluate(`document.querySelectorAll('.ruler-panel .rl-row').length`) === before);
   const shot = await s.send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(join(tmpdir(), 'cadlens-ruler.png'), Buffer.from(shot.result.data, 'base64'));
   console.log('INFO  screenshot: ' + join(tmpdir(), 'cadlens-ruler.png'));

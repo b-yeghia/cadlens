@@ -68,10 +68,12 @@ export class Ruler {
     this.panel.className = 'ruler-panel';
     this.overlay.append(this.svg, this.labels);
     document.body.append(this.overlay, this.panel);
+    // capture phase: three-cad-viewer's own shortcut handler stops Escape before it bubbles to window
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || !this.active) return;
+      e.stopPropagation();
       if (this.first) { this.first = null; this.draw(); } else this.setActive(false);
-    });
+    }, true);
     this.loop();
   }
 
@@ -296,19 +298,25 @@ export class Ruler {
   }
 
   private panelKey = '';
+  /** collapsed: only the header is shown, so the panel does not cover the model */
+  collapsed = false;
   private renderPanel(rect: DOMRect) {
     Object.assign(this.panel.style, { right: Math.max(8, window.innerWidth - rect.right + 8) + 'px', bottom: Math.max(8, window.innerHeight - rect.bottom + 8) + 'px' });
     const hint = this.active ? (this.first ? 'Pick the second point · Esc cancels' : 'Pick the first point (vertex, center, midpoint, edge or face)') : '';
-    const key = hint + '|' + this.measurements.length;
+    const n = this.measurements.length;
+    const key = hint + '|' + n + '|' + this.collapsed;
     if (key === this.panelKey) return; // avoid rebuilding buttons every frame
     this.panelKey = key;
+    const toggle = `<button data-act="toggle" title="${this.collapsed ? 'Show measurements' : 'Hide measurements'}">${this.collapsed ? '▸' : '▾'}</button>`;
+    const head = `<div class="rl-head">Ruler${this.collapsed && n ? ` (${n})` : ''} ${toggle}${n ? `<button data-act="copy">Copy</button><button data-act="clear">Clear</button>` : ''}</div>`;
     const rows = this.measurements.map((m, i) => `<div class="rl-row"><div><b>${i + 1}.</b> <b>${fmt(m.dist)} mm</b> <span class="rl-kinds">${KIND_LABEL[m.a.kind]} → ${KIND_LABEL[m.b.kind]}</span>
       <button data-del="${i}" title="Remove">✕</button></div>
       <div class="rl-d">ΔX ${fmt(m.d.x)} · ΔY ${fmt(m.d.y)} · ΔZ ${fmt(m.d.z)}</div>${m.extras.map((x) => `<div class="rl-x">${x}</div>`).join('')}</div>`).join('');
-    this.panel.innerHTML = `<div class="rl-head">Ruler${this.measurements.length ? ` <button data-act="copy">Copy</button><button data-act="clear">Clear</button>` : ''}</div>${rows}${hint ? `<div class="rl-hint">${hint}</div>` : ''}`;
+    this.panel.innerHTML = head + (this.collapsed ? '' : `${rows}${hint ? `<div class="rl-hint">${hint}</div>` : ''}`);
     this.panel.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => {
       const del = btn.getAttribute('data-del'), act = btn.getAttribute('data-act');
       if (del !== null) { this.measurements.splice(+del, 1); this.panelKey = ''; this.draw(); }
+      else if (act === 'toggle') { this.collapsed = !this.collapsed; this.panelKey = ''; this.draw(); }
       else if (act === 'clear') { this.clear(); this.panelKey = ''; }
       else if (act === 'copy') copyText(this.asText());
     }));

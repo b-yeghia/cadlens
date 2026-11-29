@@ -6,7 +6,7 @@ locally and offline: no model data leaves your machine.
 ## Features
 - Opens `.step` / `.stp` / `.stl` in a 3D viewer by default (right-click → *Reopen Editor With…* switches back to text).
 - Model tree, display modes, standard views, orthographic/perspective, section (clipping) planes, explode, zebra stripes.
-- **Ruler**: point-to-point measurement with snapping to vertex, circle centre, midpoint, edge and face.
+- **Ruler**: point-to-point measurement with snapping to vertex, circle centre, midpoint, edge and face. Esc cancels a pick; the results panel can be collapsed.
 - STEP **text view** next to or below the 3D view (`cadlens.textViewPosition`).
 - **Auto-reload**: the 3D view refreshes when the file is saved, by you or by any other program, and keeps the camera.
 - STEP is parsed in a background worker with [occt-import-js](https://github.com/kovacsv/occt-import-js) (Open CASCADE).
@@ -25,7 +25,7 @@ locally and offline: no model data leaves your machine.
 | `cadlens.stepTessellation` | `normal` | Mesh quality for STEP: `coarse`, `normal`, `fine` |
 
 ## Install
-- **Marketplace:** search for "CadLens" in the Extensions view (once published).
+- **Marketplace:** search for "CadLens" in the Extensions view, or `code --install-extension yb.cadlens`.
 - **From a `.vsix`:** `code --install-extension cadlens-<version>.vsix`.
 - **From source:** see [CONTRIBUTING.md](CONTRIBUTING.md).
 
